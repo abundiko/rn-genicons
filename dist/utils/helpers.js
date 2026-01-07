@@ -10,6 +10,7 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 import path from "path";
 import { CONSTANTS, } from "../constants/index.js";
 import * as fs from "fs/promises";
+import prettier from "prettier";
 function isValidStyleOption(option) {
     return CONSTANTS.styleOptions.includes(option);
 }
@@ -24,9 +25,10 @@ function cliArgsToValidConfig(args) {
     if (args.alias !== undefined)
         config.alias = args.alias;
     if (args["svg-full-size"] !== undefined)
-        config.svgFullSize = args["svg-full-size"] === "true";
+        config.svgFullSize = args["svg-full-size"].trim() === "true";
     if (args["unsafe-neutralize-colors"] !== undefined)
-        config.unsafeNeutralizeColors = args["unsafe-neutralize-colors"] === "true";
+        config.unsafeNeutralizeColors =
+            args["unsafe-neutralize-colors"].trim() === "true";
     if (args.name !== undefined)
         config.name = args.name;
     return config;
@@ -49,6 +51,9 @@ function isValidConfig(config) {
     return true;
 }
 function getResolvedImportPath(inPath, outPath, alias) {
+    if (alias) {
+        return (alias.endsWith("/") ? alias : `${alias}/`) + path.basename(inPath);
+    }
     // dirname of the output file
     const outDir = path.dirname(outPath);
     // relative path from output file → input file
@@ -59,9 +64,6 @@ function getResolvedImportPath(inPath, outPath, alias) {
     }
     // normalize Windows backslashes → forward slashes (IMPORTANT for imports)
     relativePath = relativePath.replace(/\\/g, "/");
-    if (alias) {
-        return alias;
-    }
     return relativePath;
 }
 function writeAndCreateFolders(filePath, data) {
@@ -70,9 +72,10 @@ function writeAndCreateFolders(filePath, data) {
             const dirName = path.dirname(filePath);
             // Recursively create parent directories if they don't exist
             yield fs.mkdir(dirName, { recursive: true });
-            console.log(`Directory created or already exists: ${dirName}`);
+            // console.log(`Directory created or already exists: ${dirName}`);
             // Write the file (overwrites if it exists, creates if it doesn't)
-            yield fs.writeFile(filePath, data, "utf8");
+            const formattedData = yield prettier.format(data, { parser: "typescript" });
+            yield fs.writeFile(filePath, formattedData, "utf8");
             console.log(`Successfully wrote to file: ${filePath}`);
         }
         catch (error) {

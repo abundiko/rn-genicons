@@ -1,4 +1,13 @@
 #!/usr/bin/env node
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
 import { program } from "commander";
 import { cosmiconfigSync } from "cosmiconfig";
 import fs from "fs";
@@ -22,19 +31,21 @@ const cliArgs = program.opts();
 const explorer = cosmiconfigSync(CONSTANTS.moduleName);
 const result = explorer.search();
 const configFromFile = result ? result.config : {};
+const configFromArgs = Helpers.cliArgsToValidConfig(cliArgs);
 const options = Helpers.mergeConfigs({
     name: "Icons",
     svgFullSize: false,
     unsafeNeutralizeColors: false,
-}, configFromFile, Helpers.cliArgsToValidConfig(cliArgs));
+}, configFromFile, configFromArgs);
 console.log(`
 ----CONFIG----
 
 ${JSON.stringify(options, null, 2)}
 ----------------
     `);
+import { Modifiers } from "./utils/modifiers.js";
 // 4. Example Logic: Scan folder
-const run = () => {
+const run = () => __awaiter(void 0, void 0, void 0, function* () {
     const checkConfigValidity = Helpers.isValidConfig(options);
     if (typeof checkConfigValidity === "string") {
         console.error(checkConfigValidity);
@@ -50,6 +61,17 @@ const run = () => {
         .readdirSync(fullInPath)
         .filter((file) => file.toLowerCase().endsWith(".svg"));
     console.log(`Found ${files.length} SVGs in ${options.in}`);
+    // Apply modifiers if needed
+    if (options.svgFullSize || options.unsafeNeutralizeColors) {
+        console.log("Applying modifiers to SVGs...");
+        for (const file of files) {
+            const filePath = path.join(fullInPath, file);
+            if (options.svgFullSize)
+                yield Modifiers.resetSvgSize(filePath);
+            if (options.unsafeNeutralizeColors)
+                yield Modifiers.neutralizeSvgColors(filePath);
+        }
+    }
     const importPaths = files.map((file) => Helpers.getResolvedImportPath(path.join(fullInPath, file), fullOutPath, options.alias));
     const importsMap = Transformers.buildIconsImports(importPaths);
     const iconsFileContent = options.out.toLowerCase().trim().endsWith("tsx")
@@ -66,6 +88,6 @@ const run = () => {
         console.error(e);
         process.exit(1);
     });
-};
+});
 run();
 //# sourceMappingURL=cli.js.map

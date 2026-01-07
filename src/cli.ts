@@ -42,6 +42,7 @@ const explorer = cosmiconfigSync(CONSTANTS.moduleName);
 const result = explorer.search();
 
 const configFromFile: ConfigOptions = result ? result.config : {};
+const configFromArgs = Helpers.cliArgsToValidConfig(cliArgs);
 
 const options = Helpers.mergeConfigs(
   {
@@ -50,18 +51,22 @@ const options = Helpers.mergeConfigs(
     unsafeNeutralizeColors: false,
   },
   configFromFile,
-  Helpers.cliArgsToValidConfig(cliArgs)
+  configFromArgs
 );
 
-console.log(`
+console.log(
+  `
 ----CONFIG----
 
 ${JSON.stringify(options, null, 2)}
 ----------------
-    `);
+    `
+);
+
+import { Modifiers } from "./utils/modifiers.js";
 
 // 4. Example Logic: Scan folder
-const run = () => {
+const run = async () => {
   const checkConfigValidity = Helpers.isValidConfig(options);
   if (typeof checkConfigValidity === "string") {
     console.error(checkConfigValidity);
@@ -79,6 +84,17 @@ const run = () => {
     .readdirSync(fullInPath)
     .filter((file) => file.toLowerCase().endsWith(".svg"));
   console.log(`Found ${files.length} SVGs in ${options.in}`);
+
+  // Apply modifiers if needed
+  if (options.svgFullSize || options.unsafeNeutralizeColors) {
+    console.log("Applying modifiers to SVGs...");
+    for (const file of files) {
+      const filePath = path.join(fullInPath, file);
+      if (options.svgFullSize) await Modifiers.resetSvgSize(filePath);
+      if (options.unsafeNeutralizeColors)
+        await Modifiers.neutralizeSvgColors(filePath);
+    }
+  }
 
   const importPaths = files.map((file) =>
     Helpers.getResolvedImportPath(

@@ -1,6 +1,6 @@
 {
   "name": "@abundiko/rn-genicons",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "generate icons for react native",
   "keywords": [
     "react-native",
@@ -34,6 +34,7 @@
   },
   "dependencies": {
     "commander": "^14.0.2",
-    "cosmiconfig": "^9.0.0"
+    "cosmiconfig": "^9.0.0",
+    "prettier": "^3.7.4"
   }
 }

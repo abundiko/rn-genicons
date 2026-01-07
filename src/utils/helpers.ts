@@ -5,6 +5,7 @@ import {
   type ConstantsStyleOptions,
 } from "../constants/index.js";
 import * as fs from "fs/promises";
+import prettier from "prettier";
 
 function isValidStyleOption(
   option: string
@@ -24,9 +25,10 @@ function cliArgsToValidConfig(
   if (args.style) config.style = args.style;
   if (args.alias !== undefined) config.alias = args.alias;
   if (args["svg-full-size"] !== undefined)
-    config.svgFullSize = args["svg-full-size"] === "true";
+    config.svgFullSize = args["svg-full-size"].trim() === "true";
   if (args["unsafe-neutralize-colors"] !== undefined)
-    config.unsafeNeutralizeColors = args["unsafe-neutralize-colors"] === "true";
+    config.unsafeNeutralizeColors =
+      args["unsafe-neutralize-colors"].trim() === "true";
   if (args.name !== undefined) config.name = args.name;
 
   return config;
@@ -52,6 +54,10 @@ function getResolvedImportPath(
   outPath: string,
   alias?: string
 ) {
+  if (alias) {
+    return (alias.endsWith("/") ? alias : `${alias}/`) + path.basename(inPath);
+  }
+
   // dirname of the output file
   const outDir = path.dirname(outPath);
 
@@ -65,9 +71,7 @@ function getResolvedImportPath(
 
   // normalize Windows backslashes → forward slashes (IMPORTANT for imports)
   relativePath = relativePath.replace(/\\/g, "/");
-  if (alias) {
-    return alias;
-  }
+
   return relativePath;
 }
 
@@ -77,10 +81,11 @@ async function writeAndCreateFolders(filePath: string, data: string) {
 
     // Recursively create parent directories if they don't exist
     await fs.mkdir(dirName, { recursive: true });
-    console.log(`Directory created or already exists: ${dirName}`);
+    // console.log(`Directory created or already exists: ${dirName}`);
 
     // Write the file (overwrites if it exists, creates if it doesn't)
-    await fs.writeFile(filePath, data, "utf8");
+    const formattedData = await prettier.format(data, { parser: "typescript" });
+    await fs.writeFile(filePath, formattedData, "utf8");
     console.log(`Successfully wrote to file: ${filePath}`);
   } catch (error) {
     console.error("Failed to generate icon file:", error);

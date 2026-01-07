@@ -1,6 +1,25 @@
 # @abundiko/rn-genicons
 
-Generate thin, high-performance icon components for React Native from SVG files. Supports standard StyleSheet, NativeWind v2 (v4, v5 [BETA]), and Uniwind.
+Quickly generate thin, high-performance and adaptive icon components for React Native from SVG files. Supports standard StyleSheet, NativeWind v2 (v4, v5 [BETA]), and Uniwind.
+
+![Example usage screenshot](./assets/screenshot.png)
+
+## NOTE
+
+this package depends on [react-native-svg](https://github.com/software-mansion/react-native-svg) so you must have configured it first
+
+## Table of Contents
+
+- [Features](#features)
+- [Installation](#installation)
+- [Configuration](#configuration)
+  - [Parameters](#parameters)
+  - [Method 1: package.json (Recommended)](#method-1-packagejson-recommended)
+  - [Method 2: CLI Arguments](#method-2-cli-arguments)
+  - [Method 3: .rn-geniconsrc File](#method-3-rn-geniconsrc-file)
+- [Usage in App](#usage-in-app)
+- [Best Practices](#best-practices)
+- [License](#license)
 
 ## Features
 
@@ -28,15 +47,15 @@ You can configure `rn-genicons` using multiple methods. We recommend using `pack
 
 ### Parameters
 
-| Option                   | CLI Flag                     | Description                                                                                                   | Default         |
-| ------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------- |
-| `in`                     | `-i, --in`                   | **Required**. Path to the folder containing your `.svg` icons.                                                | -               |
-| `out`                    | `-o, --out`                  | **Required**. Path to the generated output file (must end in `.js`, `.jsx`, or `.tsx`).                       | -               |
-| `style`                  | `-s, --style`                | **Required**. Styling system to use: `stylesheet`, `uniwind`, `nativewindv2`, `nativewindv4`, `nativewindv5`. | -               |
-| `name`                   | `-n, --name`                 | The name of the exported object containing all icons.                                                         | `Icons`         |
-| `alias`                  | `-a, --alias`                | An alias to use for SVG imports (useful if your SVGs are in a different module).                              | (Auto-relative) |
-| `svgFullSize`            | `--svg-full-size`            | If `true`, resets width and height of SVGs to `100%`.                                                         | `false`         |
-| `unsafeNeutralizeColors` | `--unsafe-neutralize-colors` | If `true`, replaces all hex colors with `currentColor`.                                                       | `false`         |
+| Option                   | CLI Flag                     | Description                                                                                                                                           | Default         |
+| ------------------------ | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `in`                     | `-i, --in`                   | **Required**. Path to the folder containing your `.svg` icons.                                                                                        | -               |
+| `out`                    | `-o, --out`                  | **Required**. Path to the generated output file (must end in `.js`, `.jsx`, or `.tsx`).                                                               | -               |
+| `style`                  | `-s, --style`                | **Required**. Styling system to use: `stylesheet`, `uniwind`, `nativewindv2`, `nativewindv4`, `nativewindv5`.                                         | -               |
+| `name`                   | `-n, --name`                 | The name of the exported object containing all icons.                                                                                                 | `Icons`         |
+| `alias`                  | `-a, --alias`                | the full folder path with alias to use for SVG imports (useful if your SVGs are in a different module). eg: @/assets/images/icons                     | (Auto-relative) |
+| `svgFullSize`            | `--svg-full-size`            | If `true`, resets width and height of SVGs to `100%`. This allows you to specify a width and height with style or className.                          | `false`         |
+| `unsafeNeutralizeColors` | `--unsafe-neutralize-colors` | ⚠️ If `true`, replaces all hex colors for fill and stroke with `currentColor`. keep multi-colored icons in a seperate folder to avoid loss or colors. | `false`         |
 
 ---
 
@@ -99,6 +118,12 @@ function App() {
   );
 }
 ```
+
+## Best Practices
+
+- make sure you have configured [react-native-svg](https://github.com/software-mansion/react-native-svg) first.
+
+- use `snake_casing` and avoid special characters in your svg files' names.
 
 ## License
 
